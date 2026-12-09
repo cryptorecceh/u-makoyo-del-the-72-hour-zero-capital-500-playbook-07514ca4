@@ -12,25 +12,26 @@ PLAYBOOK = (
     "72H $500 PLAYBOOK: AI support chatbot for Shopify stores. "
     "5 x $100 = $500, PayPal on completion.\n"
     "\n"
-    "H0-4 LIST: Google 'site:myshopify.com', check Contact pages, "
-    "list 50 stores with no live chat. Buyer: owner losing sales "
-    "when pre-buy questions ('does this ship to Canada?') wait hours. "
+    "H0-4 LIST: Google 'site:myshopify.com', list 50 stores "
+    "with no live chat. Buyer: owner losing sales when "
+    "'does this ship to Canada?' waits hours. "
     "Free: Tidio + ChatGPT.\n"
     "\n"
     "H5-12 OUTREACH: Email 50 owners: 'Hi [Name], [Store] has no "
     "live chat - shoppers asking about shipping wait hours and leave. "
-    "I will build an AI chat for shipping, returns, stock 24/7 for "
-    "$100 once, live in 24h, pay only after it works. Reply YES, "
+    "I'll build an AI chat for shipping, returns, stock 24/7 for "
+    "$100, live in 24h, pay only after it works. Reply YES, "
     "I start today.'\n"
     "\n"
-    "H13-36 BUILD: Per YES, paste store FAQ + shipping/returns in "
-    "ChatGPT, make 20 answers + 10 canned replies, load into Tidio, "
-    "test 20 questions. Deliverable: AI chat live on the store.\n"
+    "H13-36 BUILD: Per YES, run your saved ChatGPT master prompt on "
+    "that store's FAQ + shipping/returns, make 20 answers + 10 canned "
+    "replies, load in Tidio, test 20 - 3h/store, 15h total. "
+    "No generic template: it answers shipping wrong and gets refunded.\n"
     "\n"
-    "H37-60 DEMO: Send 2-min Loom of the chat answering live: "
+    "H37-60 DEMO: Send 2-min Loom of it answering live: "
     "'Pay $100 via PayPal to [email] once happy.'\n"
     "\n"
-    "H61-72 CLOSE: Install Tidio on the store, watch 5 real "
+    "H61-72 CLOSE: Install Tidio, watch 5 real "
     "questions answered, collect $100/store via PayPal. Under 5 YES? "
     "Email the next 50."
 )
@@ -88,9 +89,17 @@ def main(argv=None):
         return 1
     os.makedirs(args.out_dir, exist_ok=True)
     path = os.path.join(args.out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(PLAYBOOK)
-    print("wrote %s (%d characters)" % (path, len(PLAYBOOK)))
+    data = PLAYBOOK.encode("utf-8")
+    with open(path, "wb") as handle:
+        handle.write(data)
+    # Read back and verify the written bytes are exactly the playbook:
+    # a silent short write must never pass as a valid entry.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != data:
+        print("write verification failed for %s" % path, file=sys.stderr)
+        return 1
+    print("wrote %s (%d characters, verified)" % (path, len(PLAYBOOK)))
     return 0
 
 
